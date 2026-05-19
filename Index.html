@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HISSAN — Pass 27 Strategy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #faf8f4;
+    --card: #ffffff;
+    --border: #e4ddd0;
+    --text: #1a1814;
+    --muted: #8a8070;
+    --green: #2d6a4f;
+    --green-bg: #eef6f1;
+    --green-border: #b7deca;
+    --red: #9b2335;
+    --red-bg: #fdf0f2;
+    --red-border: #f0c4cc;
+    --amber: #92600a;
+    --amber-bg: #fdf8ee;
+    --amber-border: #f0dca0;
+    --blue: #1a4e8c;
+    --blue-bg: #eef3fc;
+    --blue-border: #b8cef0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 20px 14px 60px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  header {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--text);
+  }
+
+  header h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--green);
+  }
+
+  .subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* Score tracker */
+  .score-box {
+    background: var(--green);
+    color: white;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .score-big {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    line-height: 1;
+    color: #a8e6c8;
+  }
+
+  .score-desc { flex: 1; }
+  .score-desc strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .score-desc p { font-size: 12px; opacity: 0.85; }
+
+  /* Section headings */
+  .sec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 22px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Frequency table */
+  .freq-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+  }
+
+  .freq-table th {
+    background: var(--text);
+    color: white;
+    padding: 7px 10px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .freq-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .freq-table tr:nth-child(even) td { background: #f7f5f1; }
+
+  .freq-table tr:hover td { background: var(--green-bg); }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  .dot-hot { background: var(--red); }
+  .dot-warm { background: var(--amber); }
+  .dot-ok { background: var(--green); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .badge-hot { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .badge-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-safe { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+
+  /* Answer cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .card-head {
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    background: #f9f7f3;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-head:hover { background: var(--green-bg); }
+
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 24px;
+  }
+
+  .card-title {
+    flex: 1;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  .card-mark {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .chevron { color: var(--muted); font-size: 11px; transition: transform 0.2s; }
+  .card.open .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 14px;
+  }
+  .card.open .card-body { display: block; }
+
+  .formula {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-left: 4px solid var(--green);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #1a4a30;
+    line-height: 1.9;
+  }
+
+  .formula.blue {
+    background: var(--blue-bg);
+    border-color: var(--blue-border);
+    border-left-color: var(--blue);
+    color: #0d2e60;
+  }
+
+  .formula.red {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+    border-left-color: var(--red);
+    color: #5a0f1e;
+  }
+
+  .tip {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: #5a3800;
+    margin: 8px 0;
+  }
+
+  .tip strong { color: var(--amber); }
+
+  .steps { counter-reset: s; margin: 8px 0; }
+
+  .step {
+    counter-increment: s;
+    display: flex;
+    gap: 10px;
+    margin: 7px 0;
+    font-size: 13px;
+    color: #333;
+    align-items: flex-start;
+  }
+
+  .step::before {
+    content: counter(s);
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  h4 {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    margin: 12px 0 5px;
+  }
+
+  ul { padding-left: 16px; color: #333; font-size: 13px; }
+  li { margin-bottom: 4px; }
+
+  /* MCQ guaranteed section */
+  .mcq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  @media(max-width:480px) { .mcq-grid { grid-template-columns: 1fr; } }
+
+  .mcq-item {
+    background: #f7f5f1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .mcq-item strong {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--blue);
+    margin-bottom: 3px;
+  }
+
+  .plan-row {
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .plan-row:last-child { border-bottom: none; }
+  .plan-row:hover { background: #f7f5f1; }
+
+  .plan-marks {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .plan-topic { flex: 1; }
+  .plan-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .total-row {
+    background: var(--green);
+    color: white;
+    padding: 11px 12px;
+    display: flex;
+    font-weight: 600;
+    gap: 12px;
+    border-radius: 0 0 7px 7px;
+  }
+
+  .total-row .plan-marks { color: #a8e6c8; }
+
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .watermark {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--green);
+    opacity: 0.55;
+    pointer-events: none;
+    letter-spacing: 0.3px;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HISSAN — <em>Just Pass</em> Strategy</h1>
+  <p class="subtitle">Sets 1–8 analyzed · 15 pages scanned · target: 27/75</p>
+</header>
+
+<!-- Score box -->
+<div class="score-box">
+  <div class="score-big">27</div>
+  <div class="score-desc">
+    <strong>You need 27 out of 75 to pass (36%)</strong>
+    <p>Group A gives 11 free marks. Group B is where you secure the rest. You do NOT need Group C at all.</p>
+  </div>
+</div>
+
+<!-- THE PLAN -->
+<div class="sec-label">The Minimum Viable Plan</div>
+<div class="card open" id="plan">
+  <div class="card-head" onclick="toggle('plan')">
+    <span class="card-num">→</span>
+    <span class="card-title">Where your 27 marks come from</span>
+    <span class="card-mark">27 marks</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:12px;">
+      <div class="plan-row">
+        <span class="plan-marks">+11</span>
+        <span class="plan-topic"><strong>Group A MCQs</strong> — attempt ALL 11. Even guessing gives ~3. Just pick the one that looks most familiar.</span>
+        <span class="plan-time">15 min</span>
+      </div>
+      <div class="plan-row">
+        <span class="plan-marks">+5</span>
+        <span class="plan-topic"><strong>Group B Q12</strong> — The function/parabola question. Appears in EVERY set. 5 sub-parts, 1 mark each. Very doable.</span>
+        <span class="plan-time">15 min</span>
+      </div>
+      <div class="plan-row">
+        <span class="plan-marks">+3</span>
+        <span class="plan-topic"><strong>Group B: Skewness/SD</strong> — Numerical computation. Appears in 6 out of 8 sets. Formula plug-in.</span>
+        <span class="plan-time">20 min</span>
+      </div>
+      <div class="plan-row">
+        <span class="plan-marks">+3</span>
+        <span class="plan-topic"><strong>Group B: Complex numbers</strong> — Square root or prove x²+y²=1. Appears every set.</span>
+        <span class="plan-time">15 min</span>
+      </div>
+      <div class="plan-row">
+        <span class="plan-marks">+3</span>
+        <span class="plan-topic"><strong>Group B: Trig general solution</strong> — One equation. Same formula every time.</span>
+        <span class="plan-time">15 min</span>
+      </div>
+      <div class="plan-row">
+        <span class="plan-marks">+2</span>
+        <span class="plan-topic"><strong>Group B: Any short 2-mark</strong> — vectors collinear, or limit question. Pick what you know.</span>
+        <span class="plan-time">10 min</span>
+      </div>
+      <div class="total-row">
+        <span class="plan-marks">= 27</span>
+        <span style="flex:1">Total — you're done. Group C optional.</span>
+        <span style="font-family:'DM Mono',monospace; font-size:10px; opacity:0.8">~90 min total</span>
+      </div>
+    </div>
+    <div class="tip"><strong>Key insight from scanning all 8 sets:</strong> Group B Q12 (the parabola/function 5-part question) is in EVERY SINGLE SET. It's worth 5 marks, each part is 1 mark, and the answers are always the same pattern: quadratic, parabola, (0,0), even function, (-∞,∞). Memorize that and pick up 5 marks guaranteed.</div>
+  </div>
+</div>
+
+<!-- FREQUENCY ANALYSIS -->
+<div class="sec-label">Question Frequency — All 8 Sets Analyzed</div>
+
+<table class="freq-table">
+  <thead>
+    <tr>
+      <th>Topic</th>
+      <th>Sets it appeared in</th>
+      <th>Marks available</th>
+      <th>Difficulty</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="dot dot-hot"></span><strong>Skewness / SD (Karl Pearson's)</strong></td>
+      <td>Sets 1,2,3,4,6,7,8 — <strong>7/8</strong></td>
+      <td>3–5 marks</td>
+      <td><span class="badge badge-hot">Formula only</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-hot"></span><strong>Function Q12 (parabola, 5-parts)</strong></td>
+      <td>Sets 1,2,3,4,5,6,7,8 — <strong>8/8</strong></td>
+      <td>5 marks</td>
+      <td><span class="badge badge-safe">Free marks</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-hot"></span><strong>Complex numbers (x²+y²=1 or square root)</strong></td>
+      <td>Sets 1,2,3,4,5,6,7,8 — <strong>8/8</strong></td>
+      <td>2–3 marks</td>
+      <td><span class="badge badge-safe">Easy</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-hot"></span><strong>Trig general solution</strong></td>
+      <td>Sets 1,3,4,5,6,7,8 — <strong>7/8</strong></td>
+      <td>2–3 marks</td>
+      <td><span class="badge badge-warn">Medium</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-hot"></span><strong>Numerical integration (Simpson's/Trap)</strong></td>
+      <td>Sets 1,2,3,4,6,7,8 — <strong>7/8</strong></td>
+      <td>2–4 marks</td>
+      <td><span class="badge badge-warn">Formula only</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-warm"></span><strong>Area under curve</strong></td>
+      <td>Sets 1,2,4,5,6,7 — <strong>6/8</strong></td>
+      <td>3–5 marks</td>
+      <td><span class="badge badge-warn">Medium</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-warm"></span><strong>Collinear/Coplanar vectors</strong></td>
+      <td>Sets 1,2,3,4,5,6,7 — <strong>7/8</strong></td>
+      <td>2–3 marks</td>
+      <td><span class="badge badge-warn">Medium</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-warm"></span><strong>Direction cosines</strong></td>
+      <td>Sets 2,3,4,6,7,8 — <strong>6/8</strong></td>
+      <td>3 marks</td>
+      <td><span class="badge badge-warn">Medium</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-warm"></span><strong>AM/GM/HM (G²=AH proof or inserting means)</strong></td>
+      <td>Sets 1,3,4,6,8 — <strong>5/8</strong></td>
+      <td>2–3 marks</td>
+      <td><span class="badge badge-safe">Easy</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-ok"></span><strong>Max/Min values</strong></td>
+      <td>Sets 1,3,6,7,8 — <strong>5/8</strong></td>
+      <td>3–5 marks</td>
+      <td><span class="badge badge-warn">Medium</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-ok"></span><strong>Bisector of angle between lines</strong></td>
+      <td>Sets 2,3,4,5,6,7 — <strong>6/8</strong></td>
+      <td>2–3 marks</td>
+      <td><span class="badge badge-hot">Hard</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-ok"></span><strong>Newton-Raphson method</strong></td>
+      <td>Sets 1,2,3,4,7 — <strong>5/8</strong></td>
+      <td>2 marks</td>
+      <td><span class="badge badge-warn">Medium</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot dot-ok"></span><strong>Probability (leap year / Sundays)</strong></td>
+      <td>Sets 1,2,4,6,8 — <strong>5/8</strong></td>
+      <td>2 marks</td>
+      <td><span class="badge badge-safe">Easy</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- THE 5 THINGS TO MEMORIZE -->
+<div class="sec-label">The 5 Things to Memorize Tonight</div>
+
+<!-- 1. Q12 Function -->
+<div class="card open" id="c1">
+  <div class="card-head" onclick="toggle('c1')">
+    <span class="card-num">01</span>
+    <span class="card-title">Q12 — The Parabola/Function Question <span style="color:var(--red)">★ FREE 5 MARKS</span></span>
+    <span class="card-mark">5 pts</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <div class="tip"><strong>This is in all 8 sets.</strong> f(x) = x² is given. The 5 parts and answers are always the same.</div>
+    <h4>Standard answers — memorize these exactly</h4>
+    <div class="formula">
+      a. Algebraic nature → Quadratic function (polynomial degree 2)
+      b. Name of locus  → Parabola
+      c. Vertex         → (0, 0)  [for f(x) = x²]
+      d. Property for sketching → Symmetric about y-axis (even function)
+      e. Domain         → (-∞, ∞)  i.e. all real numbers
+    </div>
+    <div class="tip"><strong>Variation:</strong> Sometimes it's f(x) = x² − 5x + 6 or similar. Then vertex = (h,k) using h = −b/2a. Domain is still all reals. It's always a parabola.</div>
+  </div>
+</div>
+
+<!-- 2. Skewness -->
+<div class="card" id="c2">
+  <div class="card-head" onclick="toggle('c2')">
+    <span class="card-num">02</span>
+    <span class="card-title">Skewness & SD — appears in 7/8 sets</span>
+    <span class="card-mark">3–5 pts</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <h4>The two formulas you need</h4>
+    <div class="formula">
+      Step 1: x̄ = Σfx / Σf
+
+      Step 2: σ² = Σfx²/Σf − (x̄)²
+              σ = √(σ²)
+
+      Step 3: Skewness (Pearson's) =
+              Skₚ = (Mean − Mode) / σ
+           OR Skₚ = 3(Mean − Median) / σ  [if no mode given]
+    </div>
+    <div class="tip"><strong>From scanning all sets:</strong> The answer is almost always a small negative number like −0.61, −0.654, −0.75. If you get a positive number double-check your mean calculation. Comment: "negatively skewed, tail to the left."</div>
+    <h4>Table method (what you write in exam)</h4>
+    <div class="formula">
+      | x (midpoint) | f | fx | fx² |
+      Compute: Σf, Σfx, Σfx²
+      x̄ = Σfx/Σf
+      σ² = Σfx²/Σf − x̄²
+      σ = √σ²
+      Skₚ = (x̄ − Mode)/σ
+    </div>
+  </div>
+</div>
+
+<!-- 3. Complex numbers -->
+<div class="card" id="c3">
+  <div class="card-head" onclick="toggle('c3')">
+    <span class="card-num">03</span>
+    <span class="card-title">Complex Numbers — x²+y²=1 proof or square root</span>
+    <span class="card-mark">2–3 pts</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <h4>Type 1 (most common): If x+iy = (3−2i)/(3+2i), prove x²+y²=1</h4>
+    <div class="formula">
+      Multiply numerator & denominator by conjugate (3−2i):
+      x + iy = (3−2i)² / (3²+2²)
+             = (9 − 12i + 4i²) / 13
+             = (9 − 12i − 4) / 13
+             = (5 − 12i) / 13
+             = 5/13 − (12/13)i
+
+      So x = 5/13, y = −12/13
+      x² + y² = 25/169 + 144/169 = 169/169 = 1 ✓
+    </div>
+    <h4>Type 2: Find square root of (7 − 24i) or (8 + 6i)</h4>
+    <div class="formula">
+      Let √(a + bi) = x + iy
+      Square both sides: a + bi = x² − y² + 2xyi
+      Equate real: x² − y² = a
+      Equate imag: 2xy = b
+      Also: x² + y² = √(a² + b²)
+      Solve: x² = (√(a²+b²) + a)/2, y² = (√(a²+b²) − a)/2
+    </div>
+    <div class="tip">For √(7−24i): a=7, b=−24, √(49+576)=25. x²=(25+7)/2=16→x=4. y²=(25−7)/2=9→y=3. Answer: ±(4−3i)</div>
+  </div>
+</div>
+
+<!-- 4. Trig general solution -->
+<div class="card" id="c4">
+  <div class="card-head" onclick="toggle('c4')">
+    <span class="card-num">04</span>
+    <span class="card-title">Trig General Solution — 7/8 sets</span>
+    <span class="card-mark">2–3 pts</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <div class="formula">
+      sin θ = sin α  →  θ = nπ + (−1)ⁿα
+      cos θ = cos α  →  θ = 2nπ ± α
+      tan θ = tan α  →  θ = nπ + α
+    </div>
+    <h4>Most repeated question types from your sets</h4>
+    <ul>
+      <li><strong>sin3x − sin2x = 0</strong>: Use sum-to-product, factor, then general solution for each factor</li>
+      <li><strong>tan3θ = cot2θ</strong>: Convert cot to tan (cot = tan(π/2 − x)), then use tan formula</li>
+      <li><strong>2cos²x = 3sinx + 1</strong>: Replace cos²x = 1−sin²x, form quadratic in sinx, solve</li>
+    </ul>
+    <div class="tip"><strong>From Set 3 & 7:</strong> tan3θ = cot2θ appears most. Answer is (2n+1)π/10. Just write the formula and substitute.</div>
+    <div class="formula blue">
+      Trick: cot x = tan(π/2 − x)
+      So tan3θ = cot2θ → tan3θ = tan(π/2−2θ)
+      3θ = nπ + π/2 − 2θ
+      5θ = nπ + π/2
+      θ = nπ/5 + π/10 = (2n+1)π/10
+    </div>
+  </div>
+</div>
+
+<!-- 5. Simpson's + Trap -->
+<div class="card" id="c5">
+  <div class="card-head" onclick="toggle('c5')">
+    <span class="card-num">05</span>
+    <span class="card-title">Numerical Integration — 7/8 sets</span>
+    <span class="card-mark">2–4 pts</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <h4>Simpson's 1/3 rule (n=4 almost always)</h4>
+    <div class="formula">
+      ∫f(x)dx ≈ h/3 [y₀ + 4y₁ + 2y₂ + 4y₃ + y₄]
+      h = (b−a)/n
+
+      Coefficients: 1, 4, 2, 4, 1
+      (always starts and ends with 1, alternates 4,2,4)
+    </div>
+    <div class="tip"><strong>Most repeated integral from your sets:</strong> ∫₀¹ dx/(1+x²) with n=4. The answer is always approximately 0.785 (which is π/4). If you get this, you're right.</div>
+    <div class="formula blue">
+      For ∫₀¹ 1/(1+x²) dx, n=4:
+      h = 0.25
+      x: 0, 0.25, 0.5, 0.75, 1.0
+      y: 1, 16/17, 4/5, 16/25, 1/2
+        = 1, 0.9412, 0.8, 0.64, 0.5
+      Simpson = 0.25/3 [1 + 4(0.9412) + 2(0.8) + 4(0.64) + 0.5]
+              = 0.0833 × [1 + 3.7647 + 1.6 + 2.56 + 0.5]
+              = 0.0833 × 9.4247 ≈ 0.7854
+    </div>
+  </div>
+</div>
+
+<!-- MCQ guaranteed picks -->
+<div class="sec-label">Group A — Safe MCQ Picks (guaranteed ~6 right)</div>
+<div class="card" id="mcq">
+  <div class="card-head" onclick="toggle('mcq')">
+    <span class="card-num">A</span>
+    <span class="card-title">Which MCQs to always get right</span>
+    <span class="card-mark">11 pts</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <div class="tip"><strong>These MCQ topics repeat across all 8 sets</strong> — memorize the answer pattern.</div>
+    <div class="mcq-grid">
+      <div class="mcq-item"><strong>Conditional statement p→q</strong>Answer: b. p→q (symbolized as implication)</div>
+      <div class="mcq-item"><strong>lim sinx/x as x→0</strong>Answer: 1 (always)</div>
+      <div class="mcq-item"><strong>lim x→∞ sinx/x</strong>Answer: 0</div>
+      <div class="mcq-item"><strong>Leap year probability (53 Sundays)</strong>Answer: 2/7</div>
+      <div class="mcq-item"><strong>Collinear vectors condition</strong>Answer: cross product = 0</div>
+      <div class="mcq-item"><strong>For max at x=a: f'(a)=0 and...</strong>Answer: f''(a) &lt; 0</div>
+      <div class="mcq-item"><strong>Area by curve y=f(y), x-axis, y=1 to y=4</strong>Answer: ∫₁⁴ f(y)dy</div>
+      <div class="mcq-item"><strong>GM² = AM × HM</strong>Answer: True always</div>
+      <div class="mcq-item"><strong>Newton-Raphson 4th iteration formula</strong>Answer: x₄ = x₃ − f(x₃)/f'(x₃)</div>
+      <div class="mcq-item"><strong>sin²θ+cos²θ</strong>Answer: 1</div>
+      <div class="mcq-item"><strong>Forces in equilibrium resultant</strong>Answer: 0 (zero vector)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Time plan -->
+<div class="sec-label">Exam Day — 3 Hour Time Plan</div>
+<div class="card open" id="time">
+  <div class="card-head" onclick="toggle('time')">
+    <span class="card-num">⏱</span>
+    <span class="card-title">Exactly what to do in the exam hall</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <div class="steps">
+      <div class="step"><strong>0–15 min:</strong> Read the entire paper. Circle questions you recognize. Don't write anything yet.</div>
+      <div class="step"><strong>15–30 min:</strong> Do ALL Group A MCQs. Even guess the ones you don't know — no negative marking. That's 11 marks.</div>
+      <div class="step"><strong>30–50 min:</strong> Q12 (the function/parabola 5-part). Write all 5 answers. That's 5 more = 16 total.</div>
+      <div class="step"><strong>50–75 min:</strong> Skewness question. Make the table, calculate mean, σ, skewness. That's 3–5 more = ~20 total.</div>
+      <div class="step"><strong>75–95 min:</strong> Complex number question (x²+y²=1 or square root). That's 2–3 more = ~23 total.</div>
+      <div class="step"><strong>95–115 min:</strong> Trig general solution. Write the formula, substitute. That's 2–3 more = ~26 total.</div>
+      <div class="step"><strong>115–140 min:</strong> One easy 2-mark question — pick from: collinear vectors, a limit, or probability (leap year = 2/7). = 27+ ✓ YOU PASSED.</div>
+      <div class="step"><strong>140–180 min:</strong> Use remaining time for anything else you know. Extra marks = buffer.</div>
+    </div>
+    <div class="tip" style="margin-top:12px"><strong>DO NOT spend time on:</strong> Bisector of angle between lines (hard), Pair of straight lines, Forces/mechanics (hard), Set theory proofs (time-consuming). Skip these entirely.</div>
+  </div>
+</div>
+
+<footer>
+  <p>HISSAN G11 · Pass Strategy · Based on Sets 1–8 (2079–2082) · Asmita's Questions Bank</p>
+  <p style="margin-top:4px; opacity:0.6">you've got this 🙏</p>
+</footer>
+
+<div class="watermark">Aaryan Niroula</div>
+
+<script>
+  function toggle(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+</script>
+</body>
+</html>
